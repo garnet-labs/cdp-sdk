@@ -122,6 +122,34 @@ export interface TelegramAuthentication {
 }
 
 /**
+ * A blockchain address. Format varies by network (e.g., 0x-prefixed for EVM, base58 for Solana).
+ * @minLength 1
+ * @maxLength 128
+ */
+export type BlockchainAddress = string;
+
+/**
+ * The type of authentication information.
+ */
+export type SiweAuthenticationType =
+  (typeof SiweAuthenticationType)[keyof typeof SiweAuthenticationType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const SiweAuthenticationType = {
+  siwe: "siwe",
+} as const;
+
+/**
+ * Information about an end user who authenticates using Sign In With Ethereum (EIP-4361).
+ */
+export interface SiweAuthentication {
+  /** The type of authentication information. */
+  type: SiweAuthenticationType;
+  /** The ERC-55 checksummed Ethereum address of the end user. */
+  address: BlockchainAddress;
+}
+
+/**
  * Information about how the end user is authenticated.
  */
 export type AuthenticationMethod =
@@ -129,7 +157,8 @@ export type AuthenticationMethod =
   | SmsAuthentication
   | DeveloperJWTAuthentication
   | OAuth2Authentication
-  | TelegramAuthentication;
+  | TelegramAuthentication
+  | SiweAuthentication;
 
 /**
  * The list of valid authentication methods linked to the end user.
@@ -339,20 +368,6 @@ export interface Error {
 }
 
 /**
- * A blockchain address. Format varies by network (e.g., 0x-prefixed for EVM, base58 for Solana).
- * @minLength 1
- * @maxLength 128
- */
-export type BlockchainAddress = string;
-
-/**
- * The symbol of the asset (e.g., eth, usd, usdc, usdt).
- * @minLength 1
- * @maxLength 42
- */
-export type Asset = string;
-
-/**
  * The domain of the EIP-712 typed data.
  */
 export interface EIP712Domain {
@@ -401,21 +416,11 @@ export interface EIP712Message {
 }
 
 /**
- * The network for the EIP-7702 delegation.
+ * The symbol of the asset (e.g., eth, usd, usdc, usdt).
+ * @minLength 1
+ * @maxLength 42
  */
-export type EvmEip7702DelegationNetwork =
-  (typeof EvmEip7702DelegationNetwork)[keyof typeof EvmEip7702DelegationNetwork];
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const EvmEip7702DelegationNetwork = {
-  "base-sepolia": "base-sepolia",
-  base: "base",
-  arbitrum: "arbitrum",
-  optimism: "optimism",
-  polygon: "polygon",
-  ethereum: "ethereum",
-  "ethereum-sepolia": "ethereum-sepolia",
-} as const;
+export type Asset = string;
 
 /**
  * The network the user operation is for.
@@ -525,40 +530,21 @@ export interface EvmUserOperation {
 }
 
 /**
- * The network the spend permission is on.
+ * The network for the EIP-7702 delegation.
  */
-export type SpendPermissionNetwork =
-  (typeof SpendPermissionNetwork)[keyof typeof SpendPermissionNetwork];
+export type EvmEip7702DelegationNetwork =
+  (typeof EvmEip7702DelegationNetwork)[keyof typeof EvmEip7702DelegationNetwork];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const SpendPermissionNetwork = {
-  base: "base",
+export const EvmEip7702DelegationNetwork = {
   "base-sepolia": "base-sepolia",
+  base: "base",
+  arbitrum: "arbitrum",
+  optimism: "optimism",
+  polygon: "polygon",
   ethereum: "ethereum",
   "ethereum-sepolia": "ethereum-sepolia",
-  optimism: "optimism",
-  arbitrum: "arbitrum",
-  avalanche: "avalanche",
-  polygon: "polygon",
 } as const;
-
-/**
- * Request parameters for revoking a Spend Permission.
- */
-export interface RevokeSpendPermissionRequest {
-  /**
-   * The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
-   * @pattern ^[a-zA-Z0-9-]{1,100}$
-   */
-  walletSecretId: string;
-  network: SpendPermissionNetwork;
-  /** The hash of the spend permission to revoke. */
-  permissionHash: string;
-  /** Whether to use the CDP Paymaster for the user operation. */
-  useCdpPaymaster: boolean;
-  /** The paymaster URL of the spend permission. */
-  paymasterUrl?: Url;
-}
 
 export interface EvmAccount {
   /**
@@ -643,6 +629,24 @@ Account names are guaranteed to be unique across all Smart Accounts in the devel
 }
 
 /**
+ * The network the spend permission is on.
+ */
+export type SpendPermissionNetwork =
+  (typeof SpendPermissionNetwork)[keyof typeof SpendPermissionNetwork];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const SpendPermissionNetwork = {
+  base: "base",
+  "base-sepolia": "base-sepolia",
+  ethereum: "ethereum",
+  "ethereum-sepolia": "ethereum-sepolia",
+  optimism: "optimism",
+  arbitrum: "arbitrum",
+  avalanche: "avalanche",
+  polygon: "polygon",
+} as const;
+
+/**
  * Request parameters for creating a Spend Permission.
  */
 export interface CreateSpendPermissionRequest {
@@ -722,7 +726,7 @@ export interface SpendPermissionResponseObject {
 /**
  * Request parameters for revoking a Spend Permission.
  */
-export interface EvmSpendPermissionsRevokeSpendPermissionRequest {
+export interface RevokeSpendPermissionRequest {
   network: SpendPermissionNetwork;
   /** The hash of the spend permission to revoke. */
   permissionHash: string;
@@ -2609,6 +2613,36 @@ export interface SignEndUserEvmTypedDataRule {
   criteria: SignEndUserEvmTypedDataCriteria;
 }
 
+/**
+ * Whether any attempts to sign a hash will be accepted or rejected. This rule does not accept any criteria.
+ */
+export type SignEndUserEvmHashRuleAction =
+  (typeof SignEndUserEvmHashRuleAction)[keyof typeof SignEndUserEvmHashRuleAction];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const SignEndUserEvmHashRuleAction = {
+  reject: "reject",
+  accept: "accept",
+} as const;
+
+/**
+ * The operation to which the rule applies.
+ */
+export type SignEndUserEvmHashRuleOperation =
+  (typeof SignEndUserEvmHashRuleOperation)[keyof typeof SignEndUserEvmHashRuleOperation];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const SignEndUserEvmHashRuleOperation = {
+  signEndUserEvmHash: "signEndUserEvmHash",
+} as const;
+
+export interface SignEndUserEvmHashRule {
+  /** Whether any attempts to sign a hash will be accepted or rejected. This rule does not accept any criteria. */
+  action: SignEndUserEvmHashRuleAction;
+  /** The operation to which the rule applies. */
+  operation: SignEndUserEvmHashRuleOperation;
+}
+
 export type SignEndUserSolTransactionCriteriaItem =
   | SolAddressCriterion
   | SolValueCriterion
@@ -2754,6 +2788,7 @@ export type Rule =
   | SendEndUserEvmTransactionRule
   | SignEndUserEvmMessageRule
   | SignEndUserEvmTypedDataRule
+  | SignEndUserEvmHashRule
   | SignEndUserSolTransactionRule
   | SendEndUserSolTransactionRule
   | SignEndUserSolMessageRule;
@@ -2976,6 +3011,49 @@ export interface OnchainDataResult {
 }
 
 /**
+ * A human-readable description.
+ * @minLength 0
+ * @maxLength 500
+ */
+export type Description = string;
+
+/**
+ * Schema definition for a table column.
+ */
+export interface OnchainDataColumnSchema {
+  /** Column name. */
+  name?: string;
+  /** Column data type. */
+  type?: string;
+  /** Whether this column can contain NULL values. */
+  nullable?: boolean;
+  /** Human-readable description of the column. */
+  description?: Description;
+  /** The order of the column in the index. A lower number means the column is more important for the index and should be first in the query. */
+  indexOrder?: number;
+}
+
+/**
+ * Schema definition for a data table.
+ */
+export interface OnchainDataTableSchema {
+  /** The blockchain network database this table belongs to. */
+  database?: string;
+  /** Table name. */
+  table?: string;
+  /** Column definitions for this table. */
+  columns?: OnchainDataColumnSchema[];
+}
+
+/**
+ * Schema information for available blockchain data tables.
+ */
+export interface OnchainDataSchemaResponse {
+  /** List of available tables. */
+  tables?: OnchainDataTableSchema[];
+}
+
+/**
  * Response containing token addresses that an account has received.
  */
 export interface AccountTokenAddressesResponse {
@@ -2989,13 +3067,6 @@ export interface AccountTokenAddressesResponse {
    */
   totalCount?: number;
 }
-
-/**
- * A human-readable description.
- * @minLength 0
- * @maxLength 500
- */
-export type Description = string;
 
 /**
  * Optional metadata as key-value pairs. Use this to store additional structured information on a resource, such as customer IDs, order references, or any application-specific data. Up to 50 key/value pairs may be provided.  Keys and values are both strings. Keys must be ≤ 40 characters; values must be ≤ 500 characters.
@@ -3053,7 +3124,8 @@ export interface WebhookSubscriptionResponse {
   /** Description of the webhook subscription. */
   description?: Description;
   /** Types of events to subscribe to. Event types follow a three-part dot-separated format:
-service.resource.verb (e.g., "onchain.activity.detected", "wallet.activity.detected", "onramp.transaction.created").
+service.resource.verb (e.g., "onchain.activity.detected", "wallet.activity.detected", "onramp.transaction.created",
+"acceptance.payment_session").
  */
   eventTypes: string[];
   /** Whether the subscription is enabled. */
@@ -3101,7 +3173,8 @@ export interface WebhookSubscriptionRequest {
   /** Description of the webhook subscription. */
   description?: Description;
   /** Types of events to subscribe to. Event types follow a three-part dot-separated format:
-service.resource.verb (e.g., "onchain.activity.detected", "wallet.activity.detected", "onramp.transaction.created").
+service.resource.verb (e.g., "onchain.activity.detected", "wallet.activity.detected", "onramp.transaction.created",
+"acceptance.payment_session").
 The subscription will only receive events matching these types AND the label filter(s).
  */
   eventTypes: string[];
@@ -3154,6 +3227,62 @@ See [allowed labels for onchain webhooks](https://docs.cdp.coinbase.com/api-refe
 Omit to receive all events for the selected event types.
  */
   labels?: WebhookSubscriptionUpdateRequestLabels;
+}
+
+/**
+ * Details of the HTTP response received from the webhook target.
+ */
+export interface WebhookEventResponseDetail {
+  /** HTTP status code returned by the webhook target. */
+  httpCode?: number;
+  /** Round-trip time of the webhook delivery in milliseconds. */
+  elapsedTimeMs?: number;
+  /** Response body returned by the webhook target. */
+  body?: string;
+  /** Error name if the delivery failed (e.g., timeout, connection_refused). */
+  errorName?: string;
+}
+
+/**
+ * Current delivery status of the event.
+ */
+export type WebhookEventResponseStatus =
+  (typeof WebhookEventResponseStatus)[keyof typeof WebhookEventResponseStatus];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const WebhookEventResponseStatus = {
+  pending: "pending",
+  processing: "processing",
+  succeeded: "succeeded",
+  failed: "failed",
+  retrying: "retrying",
+} as const;
+
+/**
+ * Details of a webhook event delivery attempt for a subscription.
+ */
+export interface WebhookEventResponse {
+  /** Unique identifier for the webhook event. */
+  eventId: string;
+  /** The type of event that was delivered (e.g., "onchain.activity.detected"). */
+  eventTypeName: string;
+  /** Current delivery status of the event. */
+  status: WebhookEventResponseStatus;
+  /** Timestamp when the event delivery attempt was created. */
+  createdAt: string;
+  /** Timestamp when the event was successfully delivered. Only present if status is "succeeded". */
+  succeededAt?: string;
+  /** Number of delivery retry attempts so far. */
+  retryCount: number;
+  response?: WebhookEventResponseDetail;
+}
+
+/**
+ * Response containing a list of webhook event delivery attempts.
+ */
+export interface WebhookEventListResponse {
+  /** The list of webhook event delivery attempts. */
+  events: WebhookEventResponse[];
 }
 
 /**
@@ -3287,7 +3416,7 @@ export interface X402ExactSolanaPayload {
 }
 
 /**
- * The scheme of the payment protocol to use. Currently, the only supported scheme is `exact`.
+ * The scheme of the payment protocol to use. Supported schemes are `exact` and `upto`.
  */
 export type X402V2PaymentRequirementsScheme =
   (typeof X402V2PaymentRequirementsScheme)[keyof typeof X402V2PaymentRequirementsScheme];
@@ -3295,6 +3424,7 @@ export type X402V2PaymentRequirementsScheme =
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const X402V2PaymentRequirementsScheme = {
   exact: "exact",
+  upto: "upto",
 } as const;
 
 /**
@@ -3306,7 +3436,7 @@ export type X402V2PaymentRequirementsExtra = { [key: string]: unknown };
  * The x402 protocol payment requirements that the resource server expects the client's payment payload to meet.
  */
 export interface X402V2PaymentRequirements {
-  /** The scheme of the payment protocol to use. Currently, the only supported scheme is `exact`. */
+  /** The scheme of the payment protocol to use. Supported schemes are `exact` and `upto`. */
   scheme: X402V2PaymentRequirementsScheme;
   /** The network of the blockchain to send payment on in caip2 format. */
   network: string;
@@ -3733,6 +3863,7 @@ export type X402SupportedPaymentKindScheme =
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const X402SupportedPaymentKindScheme = {
   exact: "exact",
+  upto: "upto",
 } as const;
 
 /**
@@ -3948,11 +4079,11 @@ export const OnrampUserIdType = {
 
 /**
  * The type of limit:
-- `weekly_spending`: Rolling 7-day spending limit. The limit applies to the sum of all completed transactions 
-  within a sliding 168-hour (7-day) window. As time passes, older transactions naturally expire from the window. 
+- `weekly_spending`: Rolling 7-day spending limit. The limit applies to the sum of all completed transactions
+  within a sliding 168-hour (7-day) window. As time passes, older transactions naturally expire from the window.
   $500 is the default limit.
-- `lifetime_transactions`: All-time transaction count limit. Tracks the total number of completed transactions 
-  across the user's entire history with no time-based expiration. Once the limit is reached, no further 
+- `lifetime_transactions`: All-time transaction count limit. Tracks the total number of completed transactions
+  across the user's entire history with no time-based expiration. Once the limit is reached, no further
   transactions are allowed. 15 is the default limit.
 
  */
@@ -4073,6 +4204,8 @@ For Solana-based networks, the transaction will be a base58-encoded Solana signa
   transaction: string;
   /** The network where the settlement occurred. */
   network: string;
+  /** The amount that was settled, in atomic units. */
+  amount?: string;
 };
 
 /**
@@ -4260,7 +4393,7 @@ export type ImportEndUserBody = {
   keyType: ImportEndUserBodyKeyType;
 };
 
-export type SignEvmHashWithEndUserAccountBody = {
+export type SignEvmHashWithEndUserAccountDelegationBody = {
   /** The arbitrary 32 byte hash to sign. */
   hash: string;
   /**
@@ -4275,12 +4408,12 @@ export type SignEvmHashWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignEvmHashWithEndUserAccount200 = {
+export type SignEvmHashWithEndUserAccountDelegation200 = {
   /** The signature of the hash, as a 0x-prefixed hex string. */
   signature: string;
 };
 
-export type SignEvmTransactionWithEndUserAccountBody = {
+export type SignEvmTransactionWithEndUserAccountDelegationBody = {
   /**
    * The 0x-prefixed address of the EVM account belonging to the end user.
    * @pattern ^0x[0-9a-fA-F]{40}$
@@ -4295,7 +4428,7 @@ export type SignEvmTransactionWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignEvmTransactionWithEndUserAccount200 = {
+export type SignEvmTransactionWithEndUserAccountDelegation200 = {
   /** The RLP-encoded signed transaction, as a 0x-prefixed hex string. */
   signedTransaction: string;
 };
@@ -4303,11 +4436,11 @@ export type SignEvmTransactionWithEndUserAccount200 = {
 /**
  * The network to send the transaction to.
  */
-export type SendEvmTransactionWithEndUserAccountBodyNetwork =
-  (typeof SendEvmTransactionWithEndUserAccountBodyNetwork)[keyof typeof SendEvmTransactionWithEndUserAccountBodyNetwork];
+export type SendEvmTransactionWithEndUserAccountDelegationBodyNetwork =
+  (typeof SendEvmTransactionWithEndUserAccountDelegationBodyNetwork)[keyof typeof SendEvmTransactionWithEndUserAccountDelegationBodyNetwork];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const SendEvmTransactionWithEndUserAccountBodyNetwork = {
+export const SendEvmTransactionWithEndUserAccountDelegationBodyNetwork = {
   base: "base",
   "base-sepolia": "base-sepolia",
   ethereum: "ethereum",
@@ -4318,14 +4451,14 @@ export const SendEvmTransactionWithEndUserAccountBodyNetwork = {
   arbitrum: "arbitrum",
 } as const;
 
-export type SendEvmTransactionWithEndUserAccountBody = {
+export type SendEvmTransactionWithEndUserAccountDelegationBody = {
   /**
    * The 0x-prefixed address of the EVM account belonging to the end user.
    * @pattern ^0x[0-9a-fA-F]{40}$
    */
   address: string;
   /** The network to send the transaction to. */
-  network: SendEvmTransactionWithEndUserAccountBodyNetwork;
+  network: SendEvmTransactionWithEndUserAccountDelegationBodyNetwork;
   /**
    * Required when not using delegated signing. The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
    * @pattern ^[a-zA-Z0-9-]{1,100}$
@@ -4335,68 +4468,12 @@ export type SendEvmTransactionWithEndUserAccountBody = {
   transaction: string;
 };
 
-export type SendEvmTransactionWithEndUserAccount200 = {
+export type SendEvmTransactionWithEndUserAccountDelegation200 = {
   /** The hash of the transaction, as a 0x-prefixed hex string. */
   transactionHash: string;
 };
 
-/**
- * The EVM network to send USDC on.
- */
-export type SendEvmAssetWithEndUserAccountBodyNetwork =
-  (typeof SendEvmAssetWithEndUserAccountBodyNetwork)[keyof typeof SendEvmAssetWithEndUserAccountBodyNetwork];
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const SendEvmAssetWithEndUserAccountBodyNetwork = {
-  base: "base",
-  "base-sepolia": "base-sepolia",
-  ethereum: "ethereum",
-  "ethereum-sepolia": "ethereum-sepolia",
-  avalanche: "avalanche",
-  polygon: "polygon",
-  optimism: "optimism",
-  arbitrum: "arbitrum",
-} as const;
-
-export type SendEvmAssetWithEndUserAccountBody = {
-  /**
-   * The 0x-prefixed address of the recipient.
-   * @pattern ^0x[0-9a-fA-F]{40}$
-   */
-  to: BlockchainAddress;
-  /**
-   * The amount of USDC to send as a decimal string (e.g., "1.5" or "25.50").
-   * @minLength 1
-   * @maxLength 32
-   */
-  amount: string;
-  /** The EVM network to send USDC on. */
-  network: SendEvmAssetWithEndUserAccountBodyNetwork;
-  /** Whether to use CDP Paymaster to sponsor gas fees. Only applicable for EVM Smart Accounts. When true, the transaction gas will be paid by the Paymaster, allowing users to send USDC without holding native gas tokens. Ignored for EOA accounts. Cannot be used together with `paymasterUrl`. */
-  useCdpPaymaster?: boolean;
-  /** Optional custom Paymaster URL to use for gas sponsorship. Only applicable for EVM Smart Accounts. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`. */
-  paymasterUrl?: Url;
-  /**
-   * Required when not using delegated signing. The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
-   * @pattern ^[a-zA-Z0-9-]{1,100}$
-   */
-  walletSecretId?: string;
-};
-
-export type SendEvmAssetWithEndUserAccount200 = {
-  /**
-   * The hash of the transaction, as a 0x-prefixed hex string. Populated for EOA accounts. Null for Smart Accounts (use userOpHash instead).
-   * @nullable
-   */
-  transactionHash?: string | null;
-  /**
-   * The hash of the user operation, as a 0x-prefixed hex string. Populated for Smart Accounts. Null for EOA accounts (use transactionHash instead).
-   * @nullable
-   */
-  userOpHash?: string | null;
-};
-
-export type SignEvmMessageWithEndUserAccountBody = {
+export type SignEvmMessageWithEndUserAccountDelegationBody = {
   /**
    * The 0x-prefixed address of the EVM account belonging to the end user.
    * @pattern ^0x[0-9a-fA-F]{40}$
@@ -4411,12 +4488,12 @@ export type SignEvmMessageWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignEvmMessageWithEndUserAccount200 = {
+export type SignEvmMessageWithEndUserAccountDelegation200 = {
   /** The signature of the message, as a 0x-prefixed hex string. */
   signature: string;
 };
 
-export type SignEvmTypedDataWithEndUserAccountBody = {
+export type SignEvmTypedDataWithEndUserAccountDelegationBody = {
   /**
    * The 0x-prefixed address of the EVM account belonging to the end user.
    * @pattern ^0x[0-9a-fA-F]{40}$
@@ -4430,28 +4507,47 @@ export type SignEvmTypedDataWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignEvmTypedDataWithEndUserAccount200 = {
+export type SignEvmTypedDataWithEndUserAccountDelegation200 = {
   /** The signature of the typed data, as a 0x-prefixed hex string. */
   signature: string;
 };
 
-export type RevokeDelegationForEndUserBody = {
-  /**
-   * When revoking with a wallet authentication scheme, the ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
-   * @pattern ^[a-zA-Z0-9-]{1,100}$
-   */
-  walletSecretId?: string;
-};
+/**
+ * The EVM network to send USDC on.
+ */
+export type SendEvmAssetWithEndUserAccountDelegationBodyNetwork =
+  (typeof SendEvmAssetWithEndUserAccountDelegationBodyNetwork)[keyof typeof SendEvmAssetWithEndUserAccountDelegationBodyNetwork];
 
-export type CreateEvmEip7702DelegationWithEndUserAccountBody = {
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const SendEvmAssetWithEndUserAccountDelegationBodyNetwork = {
+  base: "base",
+  "base-sepolia": "base-sepolia",
+  ethereum: "ethereum",
+  "ethereum-sepolia": "ethereum-sepolia",
+  avalanche: "avalanche",
+  polygon: "polygon",
+  optimism: "optimism",
+  arbitrum: "arbitrum",
+} as const;
+
+export type SendEvmAssetWithEndUserAccountDelegationBody = {
   /**
-   * The 0x-prefixed address of the EVM account to delegate.
+   * The 0x-prefixed address of the recipient.
    * @pattern ^0x[0-9a-fA-F]{40}$
    */
-  address: string;
-  network: EvmEip7702DelegationNetwork;
-  /** Whether to configure spend permissions for the upgraded, delegated account. When enabled, the account can grant permissions for third parties to spend on its behalf. */
-  enableSpendPermissions?: boolean;
+  to: BlockchainAddress;
+  /**
+   * The amount of USDC to send as a decimal string (e.g., "1.5" or "25.50").
+   * @minLength 1
+   * @maxLength 32
+   */
+  amount: string;
+  /** The EVM network to send USDC on. */
+  network: SendEvmAssetWithEndUserAccountDelegationBodyNetwork;
+  /** Whether to use CDP Paymaster to sponsor gas fees. Only applicable for EVM Smart Accounts. When true, the transaction gas will be paid by the Paymaster, allowing users to send USDC without holding native gas tokens. Ignored for EOA accounts. Cannot be used together with `paymasterUrl`. */
+  useCdpPaymaster?: boolean;
+  /** Optional custom Paymaster URL to use for gas sponsorship. Only applicable for EVM Smart Accounts. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`. */
+  paymasterUrl?: Url;
   /**
    * Required when not using delegated signing. The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
    * @pattern ^[a-zA-Z0-9-]{1,100}$
@@ -4459,12 +4555,20 @@ export type CreateEvmEip7702DelegationWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type CreateEvmEip7702DelegationWithEndUserAccount201 = {
-  /** The unique identifier for the delegation operation. Use this to poll the operation status. */
-  delegationOperationId: string;
+export type SendEvmAssetWithEndUserAccountDelegation200 = {
+  /**
+   * The hash of the transaction, as a 0x-prefixed hex string. Populated for EOA accounts. Null for Smart Accounts (use userOpHash instead).
+   * @nullable
+   */
+  transactionHash?: string | null;
+  /**
+   * The hash of the user operation, as a 0x-prefixed hex string. Populated for Smart Accounts. Null for EOA accounts (use transactionHash instead).
+   * @nullable
+   */
+  userOpHash?: string | null;
 };
 
-export type SendUserOperationWithEndUserAccountBody = {
+export type SendUserOperationWithEndUserAccountDelegationBody = {
   network: EvmUserOperationNetwork;
   /** The list of calls to make from the Smart Account. */
   calls: EvmCall[];
@@ -4484,7 +4588,28 @@ export type SendUserOperationWithEndUserAccountBody = {
   dataSuffix?: string;
 };
 
-export type SignSolanaHashWithEndUserAccountBody = {
+export type CreateEvmEip7702DelegationWithEndUserAccountDelegationBody = {
+  /**
+   * The 0x-prefixed address of the EVM account to delegate.
+   * @pattern ^0x[0-9a-fA-F]{40}$
+   */
+  address: string;
+  network: EvmEip7702DelegationNetwork;
+  /** Whether to configure spend permissions for the upgraded, delegated account. When enabled, the account can grant permissions for third parties to spend on its behalf. */
+  enableSpendPermissions?: boolean;
+  /**
+   * Required when not using delegated signing. The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+   * @pattern ^[a-zA-Z0-9-]{1,100}$
+   */
+  walletSecretId?: string;
+};
+
+export type CreateEvmEip7702DelegationWithEndUserAccountDelegation201 = {
+  /** The unique identifier for the delegation operation. Use this to poll the operation status. */
+  delegationOperationId: string;
+};
+
+export type SignSolanaHashWithEndUserAccountDelegationBody = {
   /** The arbitrary 32 byte hash to sign as base58 encoded string. */
   hash: string;
   /**
@@ -4499,12 +4624,12 @@ export type SignSolanaHashWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignSolanaHashWithEndUserAccount200 = {
+export type SignSolanaHashWithEndUserAccountDelegation200 = {
   /** The signature of the hash, as a base58 encoded string. */
   signature: string;
 };
 
-export type SignSolanaMessageWithEndUserAccountBody = {
+export type SignSolanaMessageWithEndUserAccountDelegationBody = {
   /**
    * The base58 encoded address of the Solana account belonging to the end user.
    * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
@@ -4519,12 +4644,12 @@ export type SignSolanaMessageWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignSolanaMessageWithEndUserAccount200 = {
+export type SignSolanaMessageWithEndUserAccountDelegation200 = {
   /** The signature of the message, as a base58 encoded string. */
   signature: string;
 };
 
-export type SignSolanaTransactionWithEndUserAccountBody = {
+export type SignSolanaTransactionWithEndUserAccountDelegationBody = {
   /**
    * The base58 encoded address of the Solana account belonging to the end user.
    * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
@@ -4539,7 +4664,7 @@ export type SignSolanaTransactionWithEndUserAccountBody = {
   walletSecretId?: string;
 };
 
-export type SignSolanaTransactionWithEndUserAccount200 = {
+export type SignSolanaTransactionWithEndUserAccountDelegation200 = {
   /** The base64 encoded signed transaction. */
   signedTransaction: string;
 };
@@ -4547,23 +4672,23 @@ export type SignSolanaTransactionWithEndUserAccount200 = {
 /**
  * The Solana network to send the transaction to.
  */
-export type SendSolanaTransactionWithEndUserAccountBodyNetwork =
-  (typeof SendSolanaTransactionWithEndUserAccountBodyNetwork)[keyof typeof SendSolanaTransactionWithEndUserAccountBodyNetwork];
+export type SendSolanaTransactionWithEndUserAccountDelegationBodyNetwork =
+  (typeof SendSolanaTransactionWithEndUserAccountDelegationBodyNetwork)[keyof typeof SendSolanaTransactionWithEndUserAccountDelegationBodyNetwork];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const SendSolanaTransactionWithEndUserAccountBodyNetwork = {
+export const SendSolanaTransactionWithEndUserAccountDelegationBodyNetwork = {
   solana: "solana",
   "solana-devnet": "solana-devnet",
 } as const;
 
-export type SendSolanaTransactionWithEndUserAccountBody = {
+export type SendSolanaTransactionWithEndUserAccountDelegationBody = {
   /**
    * The base58 encoded address of the Solana account belonging to the end user.
    * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
    */
   address: string;
   /** The Solana network to send the transaction to. */
-  network: SendSolanaTransactionWithEndUserAccountBodyNetwork;
+  network: SendSolanaTransactionWithEndUserAccountDelegationBodyNetwork;
   /**
    * Required when not using delegated signing. The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
    * @pattern ^[a-zA-Z0-9-]{1,100}$
@@ -4575,7 +4700,7 @@ export type SendSolanaTransactionWithEndUserAccountBody = {
   useCdpSponsor?: boolean;
 };
 
-export type SendSolanaTransactionWithEndUserAccount200 = {
+export type SendSolanaTransactionWithEndUserAccountDelegation200 = {
   /** The base58 encoded transaction signature. */
   transactionSignature: string;
 };
@@ -4583,16 +4708,16 @@ export type SendSolanaTransactionWithEndUserAccount200 = {
 /**
  * The Solana network to send USDC on.
  */
-export type SendSolanaAssetWithEndUserAccountBodyNetwork =
-  (typeof SendSolanaAssetWithEndUserAccountBodyNetwork)[keyof typeof SendSolanaAssetWithEndUserAccountBodyNetwork];
+export type SendSolanaAssetWithEndUserAccountDelegationBodyNetwork =
+  (typeof SendSolanaAssetWithEndUserAccountDelegationBodyNetwork)[keyof typeof SendSolanaAssetWithEndUserAccountDelegationBodyNetwork];
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
-export const SendSolanaAssetWithEndUserAccountBodyNetwork = {
+export const SendSolanaAssetWithEndUserAccountDelegationBodyNetwork = {
   solana: "solana",
   "solana-devnet": "solana-devnet",
 } as const;
 
-export type SendSolanaAssetWithEndUserAccountBody = {
+export type SendSolanaAssetWithEndUserAccountDelegationBody = {
   /**
    * The base58 encoded address of the recipient.
    * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
@@ -4605,7 +4730,7 @@ export type SendSolanaAssetWithEndUserAccountBody = {
    */
   amount: string;
   /** The Solana network to send USDC on. */
-  network: SendSolanaAssetWithEndUserAccountBodyNetwork;
+  network: SendSolanaAssetWithEndUserAccountDelegationBodyNetwork;
   /** Whether to automatically create an Associated Token Account (ATA) for the recipient if it doesn't exist. When true, the sender pays the rent-exempt minimum to create the recipient's USDC ATA. When false, the transaction will fail if the recipient doesn't have a USDC ATA. */
   createRecipientAta?: boolean;
   /**
@@ -4617,9 +4742,17 @@ export type SendSolanaAssetWithEndUserAccountBody = {
   useCdpSponsor?: boolean;
 };
 
-export type SendSolanaAssetWithEndUserAccount200 = {
+export type SendSolanaAssetWithEndUserAccountDelegation200 = {
   /** The base58 encoded transaction signature. */
   transactionSignature: string;
+};
+
+export type RevokeDelegationForEndUserDelegationBody = {
+  /**
+   * When revoking with a wallet authentication scheme, the ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+   * @pattern ^[a-zA-Z0-9-]{1,100}$
+   */
+  walletSecretId?: string;
 };
 
 export type ListEvmAccountsParams = {
@@ -5163,6 +5296,8 @@ export type SendSolanaTransactionBody = {
   network: SendSolanaTransactionBodyNetwork;
   /** The base64 encoded transaction to sign and send. This transaction can contain multiple instructions for native Solana batching. */
   transaction: string;
+  /** Whether transaction fees should be sponsored by CDP. When true, CDP sponsors the transaction fees on behalf of the server wallet. When false, the server wallet is responsible for paying the transaction fees. Defaults to `false` when omitted. */
+  useCdpSponsor?: boolean;
 };
 
 export type SendSolanaTransaction200 = {
@@ -5216,6 +5351,25 @@ export type ListSolanaTokenBalances200AllOf = {
 
 export type ListSolanaTokenBalances200 = ListSolanaTokenBalances200AllOf & ListResponse;
 
+export type GetSQLSchemaParams = {
+  /**
+   * The name of the database to query. Defaults to "base" when not specified.
+   */
+  database?: GetSQLSchemaDatabase;
+  /**
+   * Get the schema for a specific table.
+   */
+  table?: string;
+};
+
+export type GetSQLSchemaDatabase = (typeof GetSQLSchemaDatabase)[keyof typeof GetSQLSchemaDatabase];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetSQLSchemaDatabase = {
+  base: "base",
+  base_sepolia: "base_sepolia",
+} as const;
+
 export type ListDataTokenBalancesParams = {
   /**
    * The number of resources to return per page.
@@ -5245,6 +5399,25 @@ export type ListWebhookSubscriptionsParams = {
    * The token for the next page of subscriptions, if any.
    */
   pageToken?: string;
+};
+
+export type ListWebhookSubscriptionEventsParams = {
+  /**
+   * Filter by a specific event ID.
+   */
+  eventId?: string;
+  /**
+   * Filter events created at or after this timestamp (RFC 3339 format).
+   */
+  minCreatedAt?: string;
+  /**
+   * Filter events created at or before this timestamp (RFC 3339 format).
+   */
+  maxCreatedAt?: string;
+  /**
+   * Filter by event type names (comma-separated).
+   */
+  eventTypeNames?: string;
 };
 
 export type VerifyX402PaymentBody = {
