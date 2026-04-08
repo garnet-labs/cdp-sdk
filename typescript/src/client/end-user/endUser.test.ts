@@ -78,13 +78,11 @@ describe("EndUserClient", () => {
     createdAt: "2024-01-01T00:00:00Z",
   };
 
-  const testProjectId = "test-project-id";
-
   beforeEach(() => {
     vi.clearAllMocks();
     mockRandomUUID.mockReturnValue("generated-uuid");
     mockPublicEncrypt.mockReturnValue(Buffer.from("encrypted-private-key"));
-    client = new CDPEndUserClient(testProjectId);
+    client = new CDPEndUserClient();
   });
 
   describe("createEndUser", () => {
@@ -679,14 +677,14 @@ describe("EndUserClient", () => {
         userId: "test-user-id",
       };
       (
-        CdpOpenApiClient.revokeDelegationForEndUserDelegation as MockedFunction<
-          typeof CdpOpenApiClient.revokeDelegationForEndUserDelegation
+        CdpOpenApiClient.revokeDelegation as MockedFunction<
+          typeof CdpOpenApiClient.revokeDelegation
         >
       ).mockResolvedValue(undefined);
 
       await client.revokeDelegationForEndUser(options);
 
-      expect(CdpOpenApiClient.revokeDelegationForEndUserDelegation).toHaveBeenCalledWith(
+      expect(CdpOpenApiClient.revokeDelegation).toHaveBeenCalledWith(
         "test-user-id",
         {},
       );
@@ -698,8 +696,8 @@ describe("EndUserClient", () => {
       };
       const expectedError = new APIError(404, "not_found", "End user not found");
       (
-        CdpOpenApiClient.revokeDelegationForEndUserDelegation as MockedFunction<
-          typeof CdpOpenApiClient.revokeDelegationForEndUserDelegation
+        CdpOpenApiClient.revokeDelegation as MockedFunction<
+          typeof CdpOpenApiClient.revokeDelegation
         >
       ).mockRejectedValue(expectedError);
 
@@ -797,8 +795,8 @@ describe("EndUserClient", () => {
         CdpOpenApiClient.createEndUser as MockedFunction<typeof CdpOpenApiClient.createEndUser>
       ).mockResolvedValue(mockEndUser);
       (
-        CdpOpenApiClient.revokeDelegationForEndUserDelegation as MockedFunction<
-          typeof CdpOpenApiClient.revokeDelegationForEndUserDelegation
+        CdpOpenApiClient.revokeDelegation as MockedFunction<
+          typeof CdpOpenApiClient.revokeDelegation
         >
       ).mockResolvedValue(undefined);
 
@@ -808,7 +806,7 @@ describe("EndUserClient", () => {
 
       await endUser.revokeDelegation();
 
-      expect(CdpOpenApiClient.revokeDelegationForEndUserDelegation).toHaveBeenCalledWith(
+      expect(CdpOpenApiClient.revokeDelegation).toHaveBeenCalledWith(
         mockEndUser.userId,
         {},
       );
@@ -1083,14 +1081,13 @@ describe("EndUserClient", () => {
         enableSpendPermissions: true,
       });
 
-      expect(CdpOpenApiClient.createEvmEip7702DelegationWithEndUserAccountDelegation).toHaveBeenCalledWith(
-        "test-user-id",
-        {
-          address: "0x123",
-          network: "base-sepolia",
-          enableSpendPermissions: true,
-        },
-      );
+      expect(
+        CdpOpenApiClient.createEvmEip7702DelegationWithEndUserAccountDelegation,
+      ).toHaveBeenCalledWith("test-user-id", {
+        address: "0x123",
+        network: "base-sepolia",
+        enableSpendPermissions: true,
+      });
       expect(result).toEqual(mockResult);
     });
   });
@@ -1159,10 +1156,9 @@ describe("EndUserClient", () => {
         transaction: "base64tx",
       });
 
-      expect(CdpOpenApiClient.signSolanaTransactionWithEndUserAccountDelegation).toHaveBeenCalledWith(
-        "test-user-id",
-        { address: "So1ana123", transaction: "base64tx" },
-      );
+      expect(
+        CdpOpenApiClient.signSolanaTransactionWithEndUserAccountDelegation,
+      ).toHaveBeenCalledWith("test-user-id", { address: "So1ana123", transaction: "base64tx" });
       expect(result).toEqual(mockResult);
     });
   });
@@ -1184,14 +1180,13 @@ describe("EndUserClient", () => {
         network: "solana-devnet",
       });
 
-      expect(CdpOpenApiClient.sendSolanaTransactionWithEndUserAccountDelegation).toHaveBeenCalledWith(
-        "test-user-id",
-        {
-          address: "So1ana123",
-          transaction: "base64tx",
-          network: "solana-devnet",
-        },
-      );
+      expect(
+        CdpOpenApiClient.sendSolanaTransactionWithEndUserAccountDelegation,
+      ).toHaveBeenCalledWith("test-user-id", {
+        address: "So1ana123",
+        transaction: "base64tx",
+        network: "solana-devnet",
+      });
       expect(result).toEqual(mockResult);
     });
   });
@@ -1491,16 +1486,14 @@ describe("EndUserClient", () => {
         network: "base-sepolia",
       });
 
-      expect(CdpOpenApiClient.createEvmEip7702DelegationWithEndUserAccountDelegation).toHaveBeenCalledWith(
-        mockEndUser.userId,
-        {
-          address: "0x123",
-          network: "base-sepolia",
-          enableSpendPermissions: undefined,
-        },
-      );
+      expect(
+        CdpOpenApiClient.createEvmEip7702DelegationWithEndUserAccountDelegation,
+      ).toHaveBeenCalledWith(mockEndUser.userId, {
+        address: "0x123",
+        network: "base-sepolia",
+        enableSpendPermissions: undefined,
+      });
       expect(result).toEqual(mockResult);
     });
   });
-
 });

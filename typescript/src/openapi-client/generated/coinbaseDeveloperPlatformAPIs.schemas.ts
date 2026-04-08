@@ -4254,7 +4254,7 @@ export type IdempotencyKeyParameter = string;
 section of our Authentication docs for more details on how to generate your Wallet Token.
 
  */
-export type XDeveloperAuthParameter = string;
+export type XWalletAuthOptionalParameter = string;
 
 /**
  * A JWT signed using your Wallet Secret, encoded in base64. Refer to the
@@ -4262,7 +4262,7 @@ export type XDeveloperAuthParameter = string;
 section of our Authentication docs for more details on how to generate your Wallet Token.
 
  */
-export type XWalletAuthOptionalParameter = string;
+export type XDeveloperAuthParameter = string;
 
 /**
  * The number of resources to return per page.
@@ -4391,6 +4391,14 @@ export type ImportEndUserBody = {
   encryptedPrivateKey: string;
   /** The type of key being imported. Determines what type of account will be associated for the end user. */
   keyType: ImportEndUserBodyKeyType;
+};
+
+export type RevokeDelegationBody = {
+  /**
+   * When revoking with a wallet authentication scheme, the ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+   * @pattern ^[a-zA-Z0-9-]{1,100}$
+   */
+  walletSecretId?: string;
 };
 
 export type SignEvmHashWithEndUserAccountDelegationBody = {
@@ -4745,14 +4753,6 @@ export type SendSolanaAssetWithEndUserAccountDelegationBody = {
 export type SendSolanaAssetWithEndUserAccountDelegation200 = {
   /** The base58 encoded transaction signature. */
   transactionSignature: string;
-};
-
-export type RevokeDelegationForEndUserDelegationBody = {
-  /**
-   * When revoking with a wallet authentication scheme, the ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
-   * @pattern ^[a-zA-Z0-9-]{1,100}$
-   */
-  walletSecretId?: string;
 };
 
 export type ListEvmAccountsParams = {

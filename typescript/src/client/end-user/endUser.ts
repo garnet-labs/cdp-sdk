@@ -53,16 +53,6 @@ import { CdpOpenApiClient, type ListEndUsers200 } from "../../openapi-client/ind
  * The CDP end user client.
  */
 export class CDPEndUserClient {
-  private projectId?: string;
-
-  /**
-   * Creates a new CDPEndUserClient.
-   *
-   * @param projectId - The CDP project ID. Required for delegation operations (signing, sending).
-   */
-  constructor(projectId?: string) {
-    this.projectId = projectId;
-  }
 
   /**
    * Creates an end user. An end user is an entity that can own CDP EVM accounts,
@@ -295,7 +285,7 @@ export class CDPEndUserClient {
 
     const { userId } = options;
 
-    await CdpOpenApiClient.revokeDelegationForEndUserDelegation(userId, {});
+    await CdpOpenApiClient.revokeDelegation(userId, {});
   }
 
   // ─── Delegated EVM Sign Methods ───
@@ -347,13 +337,10 @@ export class CDPEndUserClient {
   async signEvmTransaction(options: SignEvmTransactionOptions): Promise<SignEvmTransactionResult> {
     Analytics.trackAction({ action: "end_user_sign_evm_transaction" });
 
-    return CdpOpenApiClient.signEvmTransactionWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        transaction: options.transaction,
-      },
-    );
+    return CdpOpenApiClient.signEvmTransactionWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      transaction: options.transaction,
+    });
   }
 
   /**
@@ -376,13 +363,10 @@ export class CDPEndUserClient {
   async signEvmMessage(options: SignEvmMessageOptions): Promise<SignEvmMessageResult> {
     Analytics.trackAction({ action: "end_user_sign_evm_message" });
 
-    return CdpOpenApiClient.signEvmMessageWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        message: options.message,
-      },
-    );
+    return CdpOpenApiClient.signEvmMessageWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      message: options.message,
+    });
   }
 
   /**
@@ -405,13 +389,10 @@ export class CDPEndUserClient {
   async signEvmTypedData(options: SignEvmTypedDataOptions): Promise<SignEvmTypedDataResult> {
     Analytics.trackAction({ action: "end_user_sign_evm_typed_data" });
 
-    return CdpOpenApiClient.signEvmTypedDataWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        typedData: options.typedData,
-      },
-    );
+    return CdpOpenApiClient.signEvmTypedDataWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      typedData: options.typedData,
+    });
   }
 
   // ─── Delegated EVM Send Methods ───
@@ -437,14 +418,11 @@ export class CDPEndUserClient {
   async sendEvmTransaction(options: SendEvmTransactionOptions): Promise<SendEvmTransactionResult> {
     Analytics.trackAction({ action: "end_user_send_evm_transaction" });
 
-    return CdpOpenApiClient.sendEvmTransactionWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        transaction: options.transaction,
-        network: options.network,
-      },
-    );
+    return CdpOpenApiClient.sendEvmTransactionWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      transaction: options.transaction,
+      network: options.network,
+    });
   }
 
   /**
@@ -543,14 +521,11 @@ export class CDPEndUserClient {
   ): Promise<CreateEvmEip7702DelegationForEndUserResult> {
     Analytics.trackAction({ action: "end_user_create_evm_eip7702_delegation" });
 
-    return CdpOpenApiClient.createEvmEip7702DelegationWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        network: options.network,
-        enableSpendPermissions: options.enableSpendPermissions,
-      },
-    );
+    return CdpOpenApiClient.createEvmEip7702DelegationWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      network: options.network,
+      enableSpendPermissions: options.enableSpendPermissions,
+    });
   }
 
   // ─── Delegated Solana Sign Methods ───
@@ -575,13 +550,10 @@ export class CDPEndUserClient {
   async signSolanaHash(options: SignSolanaHashOptions): Promise<SignSolanaHashResult> {
     Analytics.trackAction({ action: "end_user_sign_solana_hash" });
 
-    return CdpOpenApiClient.signSolanaHashWithEndUserAccountDelegation(
-      options.userId,
-      {
-        hash: options.hash,
-        address: options.address,
-      },
-    );
+    return CdpOpenApiClient.signSolanaHashWithEndUserAccountDelegation(options.userId, {
+      hash: options.hash,
+      address: options.address,
+    });
   }
 
   /**
@@ -604,13 +576,10 @@ export class CDPEndUserClient {
   async signSolanaMessage(options: SignSolanaMessageOptions): Promise<SignSolanaMessageResult> {
     Analytics.trackAction({ action: "end_user_sign_solana_message" });
 
-    return CdpOpenApiClient.signSolanaMessageWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        message: options.message,
-      },
-    );
+    return CdpOpenApiClient.signSolanaMessageWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      message: options.message,
+    });
   }
 
   /**
@@ -635,13 +604,10 @@ export class CDPEndUserClient {
   ): Promise<SignSolanaTransactionResult> {
     Analytics.trackAction({ action: "end_user_sign_solana_transaction" });
 
-    return CdpOpenApiClient.signSolanaTransactionWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        transaction: options.transaction,
-      },
-    );
+    return CdpOpenApiClient.signSolanaTransactionWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      transaction: options.transaction,
+    });
   }
 
   // ─── Delegated Solana Send Methods ───
@@ -669,14 +635,11 @@ export class CDPEndUserClient {
   ): Promise<SendSolanaTransactionResult> {
     Analytics.trackAction({ action: "end_user_send_solana_transaction" });
 
-    return CdpOpenApiClient.sendSolanaTransactionWithEndUserAccountDelegation(
-      options.userId,
-      {
-        address: options.address,
-        transaction: options.transaction,
-        network: options.network,
-      },
-    );
+    return CdpOpenApiClient.sendSolanaTransactionWithEndUserAccountDelegation(options.userId, {
+      address: options.address,
+      transaction: options.transaction,
+      network: options.network,
+    });
   }
 
   /**

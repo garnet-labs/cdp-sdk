@@ -10,7 +10,7 @@ import type {
   CreateEvmEip7702DelegationWithEndUserAccountDelegation201,
   CreateEvmEip7702DelegationWithEndUserAccountDelegationBody,
   EvmUserOperation,
-  RevokeDelegationForEndUserDelegationBody,
+  RevokeDelegationBody,
   SendEvmAssetWithEndUserAccountDelegation200,
   SendEvmAssetWithEndUserAccountDelegationBody,
   SendEvmTransactionWithEndUserAccountDelegation200,
@@ -40,6 +40,25 @@ import { cdpApiClient } from "../../cdpApiClient.js";
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+/**
+ * Revokes all active delegations for the specified end user. This operation can be performed by the end user themselves or by a developer using their API key.
+ * @summary Revoke delegation for end user
+ */
+export const revokeDelegation = (
+  userId: string,
+  revokeDelegationBody: RevokeDelegationBody,
+  options?: SecondParameter<typeof cdpApiClient<void>>,
+) => {
+  return cdpApiClient<void>(
+    {
+      url: `/v2/embedded-wallet-api/delegated/end-users/${userId}/delegation`,
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      data: revokeDelegationBody,
+    },
+    options,
+  );
+};
 /**
  * Signs an arbitrary 32 byte hash with the end user's given EVM account.
  * @summary Sign a hash with end user EVM account
@@ -359,25 +378,7 @@ export const sendSolanaAssetWithEndUserAccountDelegation = (
     options,
   );
 };
-/**
- * Revokes all active delegations for the specified end user. This operation can be performed by the end user themselves or by a developer using their API key.
- * @summary Revoke delegation for end user
- */
-export const revokeDelegationForEndUserDelegation = (
-  userId: string,
-  revokeDelegationForEndUserDelegationBody: RevokeDelegationForEndUserDelegationBody,
-  options?: SecondParameter<typeof cdpApiClient<void>>,
-) => {
-  return cdpApiClient<void>(
-    {
-      url: `/v2/embedded-wallet-api/delegated/end-users/${userId}/delegation`,
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      data: revokeDelegationForEndUserDelegationBody,
-    },
-    options,
-  );
-};
+export type RevokeDelegationResult = NonNullable<Awaited<ReturnType<typeof revokeDelegation>>>;
 export type SignEvmHashWithEndUserAccountDelegationResult = NonNullable<
   Awaited<ReturnType<typeof signEvmHashWithEndUserAccountDelegation>>
 >;
@@ -416,7 +417,4 @@ export type SendSolanaTransactionWithEndUserAccountDelegationResult = NonNullabl
 >;
 export type SendSolanaAssetWithEndUserAccountDelegationResult = NonNullable<
   Awaited<ReturnType<typeof sendSolanaAssetWithEndUserAccountDelegation>>
->;
-export type RevokeDelegationForEndUserDelegationResult = NonNullable<
-  Awaited<ReturnType<typeof revokeDelegationForEndUserDelegation>>
 >;

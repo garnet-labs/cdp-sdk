@@ -149,7 +149,7 @@ export function toEndUserAccount(
 
     async revokeDelegation(): Promise<void> {
       Analytics.trackAction({ action: "end_user_revoke_delegation" });
-      await apiClient.revokeDelegationForEndUserDelegation(endUser.userId, {});
+      await apiClient.revokeDelegation(endUser.userId, {});
     },
 
     // ─── Delegated EVM Sign Methods ───
